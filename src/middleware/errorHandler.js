@@ -1,8 +1,9 @@
-import HttpError from "http-errors";
+import { isHttpError } from "http-errors";
 
-export const errorHandler = ((err, req, res, next)=> {
+export const errorHandler = (err, req, res, next) => {
+    console.error('Error:', err);
     
-    if(err instanceof HttpError) {
+    if (isHttpError(err)) {
         return res.status(err.status).json({
             message: err.message || err.name,
         });
@@ -13,4 +14,4 @@ export const errorHandler = ((err, req, res, next)=> {
     res.status(500).json({
         message: isProd ? 'Something went wrong. Please try again later.' : err.message,
     });
-});
+};
