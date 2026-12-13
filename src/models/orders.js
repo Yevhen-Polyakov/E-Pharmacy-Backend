@@ -9,6 +9,12 @@ const orderSchema = new Schema(
             required: true,
         },
 
+        orderGroupId: {
+            type: String,
+            required: true,
+            index: true,
+        },
+
         productId: {
             type: Schema.Types.ObjectId,
             ref: "products",
@@ -59,6 +65,17 @@ const orderSchema = new Schema(
             type: String,
             enum: ['Cash On Delivery', 'Bank'],
             required: true,
+        },
+
+        paymentStatus:{
+            type: String,
+            enum: ['Pending', 'Paid', 'Failed'],
+            default: 'Pending',
+        },
+
+        paymentId:{
+            type: String,
+            default: null,
         },
 
         status: {
