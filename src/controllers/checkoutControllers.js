@@ -1,6 +1,8 @@
 import createHttpError from "http-errors";
 import { Cart } from '../models/cart.js';
 import { Order } from '../models/orders.js';
+import { randomUUID } from 'node:crypto';
+import { createLiqPayPayment } from "../services/liqpayService.js";
 
 export const checkout = async (req, res)=> {
     
@@ -27,6 +29,8 @@ export const checkout = async (req, res)=> {
         throw createHttpError(400, 'Your cart is empty');
     }
 
+    const orderGroupId = randomUUID();
+
     const orders = cart.items.map(item => {
         const quantity = Number(item.products);
         const price = Number(item.price);
@@ -39,6 +43,7 @@ export const checkout = async (req, res)=> {
 
         return {
             userId,
+            orderGroupId,
             productId: item.productId,
             photo: item.photo,
             name: name.trim(),
@@ -51,6 +56,20 @@ export const checkout = async (req, res)=> {
         };
     });
 
+    let liqPayPayment = null;
+
+    if (payment === 'Bank'){
+        const totalAmount = orders
+            .reduce((acm, order)=> acm + Number(order.price), 0)
+            .toFixed(2);
+
+        liqPayPayment = createLiqPayPayment({
+            amount: totalAmount,
+            orderId: orderGroupId,
+            description: `E-Pharmacy order ${orderGroupId}`,
+        });    
+    }
+
     const createOrders = await Order.insertMany(orders);
 
         cart.items = [];
@@ -58,7 +77,9 @@ export const checkout = async (req, res)=> {
         
         return res.status(201).json ({
             message: 'Order created successfully',
-            orders: createOrders
+            orders: createOrders,
+            payment: liqPayPayment,
         });
+
 };
 

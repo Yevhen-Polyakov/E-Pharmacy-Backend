@@ -1,3 +1,4 @@
+import createHttpError from 'http-errors';
 import crypto from 'node:crypto';
 
 const {
@@ -10,7 +11,7 @@ const {
 
 const checkLiqPayConfig = () => {
     if(!LIQPAY_PUBLIC_KEY || !LIQPAY_PRIVATE_KEY) {
-        throw new Error('LiqPay API keys are missing');
+        throw createHttpError(500,'LiqPay API keys are missing');
     }
 };
 
@@ -23,7 +24,7 @@ const generateSignature = (data) => {
         .digest('base64');
 };
 
-export const createLiqPayment = ({amount, orderId, description,})=> {
+export const createLiqPayPayment = ({amount, orderId, description,})=> {
     checkLiqPayConfig();
 
     const paymentData = {
@@ -49,4 +50,24 @@ export const createLiqPayment = ({amount, orderId, description,})=> {
         signature,
         url: LIQPAY_API_URL,
     };
+};
+
+export const verifyLiqPaySignature = (data, receivedSignature) => {
+    if(typeof data !== 'string' || typeof receivedSignature !== 'string') {
+        return false;
+    }
+
+    const expectedSignature = generateSignature(data);
+
+    const expertedBuffer = Buffer.from(expectedSignature);
+    const receivedBuffer = Buffer.from(receivedSignature);
+
+    if(expertedBuffer.length !== receivedBuffer.length){
+        return false;
+    }
+
+    return crypto.timingSafeEqual(
+        expertedBuffer,
+        receivedBuffer,
+    );
 };

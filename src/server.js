@@ -13,6 +13,7 @@ import cartRoutes from './routes/cartRoutes.js';
 import checkoutRouter from './routes/checkoutRoutes.js';
 import reviews from './routes/reviewsRouters.js';
 import { errors } from 'celebrate';
+import liqPayRoutes from './routes/liqpayRoutes.js';
 
 const app = express();
 const PORT = process.env.PORT ?? 3000;
@@ -31,6 +32,7 @@ app.use(productsRoutes);
 app.use(pharmaciesRoutes);
 app.use(cartRoutes);
 app.use(checkoutRouter);
+app.use(liqPayRoutes);
 app.use(reviews);
 
 
