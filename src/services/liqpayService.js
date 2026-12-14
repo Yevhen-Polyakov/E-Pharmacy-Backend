@@ -34,6 +34,7 @@ export const createLiqPayPayment = ({amount, orderId, description,})=> {
         amount: Number(amount).toFixed(2),
         currency: 'UAH',
         description,
+        sandbox: 1,
         order_id: orderId,
         result_url:`${FRONTEND_URL}/payment/result`,
         server_url: `${BACKEND_URL}/api/payments/liqpay/callback`,
