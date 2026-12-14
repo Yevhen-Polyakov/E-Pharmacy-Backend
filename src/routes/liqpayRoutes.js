@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { liqPayCallback } from "../controllers/liqpayControllers";
+import { liqPayCallback } from "../controllers/liqpayControllers.js";
 
 const router = Router();
 
