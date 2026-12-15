@@ -4,6 +4,8 @@ import { verifyLiqPaySignature } from "../services/liqpayService.js";
 export const liqPayCallback = async (req, res)=> {
     const { data, signature} = req.body ?? {};
 
+    console.log('LiqPay callback received:', req.body);
+
     if(!verifyLiqPaySignature(data, signature)){
         return res.status(400).send('Invalid signature');
     }
@@ -27,6 +29,9 @@ export const liqPayCallback = async (req, res)=> {
     ) {
         return res.status(400).send('Invalid payment details');
     }
+
+    console.log('LiqPay payment status:', paymentData.status);
+    console.log('LiqPay payment data:', paymentData);
 
     const orders = await Order.find({
         orderGroupId: paymentData.order_id,
