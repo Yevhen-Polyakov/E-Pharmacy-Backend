@@ -40,6 +40,9 @@ export const createLiqPayPayment = ({amount, orderId, description,})=> {
         server_url: `${BACKEND_URL}/api/payments/liqpay/callback`,
     };
 
+    console.log('LiqPay server_url:', paymentData.server_url);
+    console.log('LiqPay result_url:', paymentData.result_url);
+
     const data = Buffer
         .from(JSON.stringify(paymentData))
         .toString('base64');
